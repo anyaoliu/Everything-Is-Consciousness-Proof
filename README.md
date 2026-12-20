@@ -58,20 +58,22 @@ No. The proof concerns the ontological nature and constitution of reality itself
 
 ## Formal proof and independent verification
 
-The two original Lean source files are included in this repository:
+The English and Chinese editions contain the same Lean declarations and proofs. Each includes the complete reality definition audit, the cross-interpretation checks, and the responses to competing claims. Either edition can be checked independently.
 
-- [`Dream_Complete_Audit.lean`](Dream_Complete_Audit.lean): the consolidated formal audit of the explicitly scoped arguments.
-- [`Complete_Reality_Definition_Audit.lean`](Complete_Reality_Definition_Audit.lean): the audit of the definition of complete reality and the derivation of its criteria.
+- [English source](Dream_Complete_Audit_EN.lean)
+- [中文源码](Dream_Complete_Audit_ZH.lean)
 
-Both files import Lean's standard library. The consolidated audit identifies Lean 4.19.0 as the version used for verification. With [Elan](https://github.com/leanprover/elan) installed, run the following commands from the repository root:
+The repository pins Lean 4.19.0 in `lean-toolchain`. With [Elan](https://github.com/leanprover/elan) installed, run these commands from the repository root to check both editions.
 
 ```sh
 lean --version
-lean Complete_Reality_Definition_Audit.lean
-lean Dream_Complete_Audit.lean
+lean Dream_Complete_Audit_EN.lean
+lean Dream_Complete_Audit_ZH.lean
 ```
 
-The `lean-toolchain` file pins the stated version. The formal statements, definitions, hypotheses, and audit sections are available directly in the source for examination. The consolidated audit formalizes explicitly scoped arguments rather than every sentence of the full manuscript.
+To verify the source files against [SHA256SUMS.txt](SHA256SUMS.txt), run `sha256sum -c SHA256SUMS.txt` on Linux or `shasum -a 256 -c SHA256SUMS.txt` on macOS.
+
+The formal statements, definitions, hypotheses, and audit sections are available directly in the source for examination. The consolidated audit formalizes explicitly scoped arguments rather than every sentence of the full manuscript.
 
 ## An invitation to independent scrutiny
 

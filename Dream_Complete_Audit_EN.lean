@@ -4,7 +4,48 @@ Original theory and core argument: Anyao Liu (刘安尧)
 
 import Lean
 
-/- Consolidated Lean 4.19.0 audit; individual versions and logs in the companion package. Unchanged duplicate prefixes removed. This is a formalization of the explicitly scoped arguments, not a verification of every sentence in the manuscript. -/
+/-!
+# Complete Lean proof and audit
+
+Standalone Lean 4.19.0 source for the formally scoped arguments in *A Dream That Never Happened and Continues to Burn*. It combines the original audit, the completeness proof, and C17A's consciousness and true void proof.
+
+Verify the whole file with `lean Dream_Complete_Audit_EN.lean`.
+
+## An unconditional proof of “everything is consciousness” as a claim about constitutive belonging
+
+The sole empirical starting point is that at least one experience actually occurs. “Unconditional”
+means that the proof requires no further empirical fact and does not assume that any actual root
+already belongs to consciousness. `ExperienceCriteria.Direct.fromExperienceDirect` proves that
+ontic belonging, in the constitutive sense used here, cannot be assigned arbitrarily.
+
+Fix any reality `v`. A complete
+account of it preserves how each actual episode feels, includes every actual root, and includes every
+constitutive basis of each entry. For example, if an episode is painful, an account that records it
+as an itch loses a fact about that reality even if it correctly records that an experience occurred.
+
+The book expresses “everything is consciousness” in terms of constitutive belonging. For every complete
+account of that reality, `ExperienceCriteria.sameWitnessPaysThree` shows that one episode witnesses
+all three criteria. It occurred, the account retains its occurrence, and the account preserves how it felt.
+`ExperienceCriteria.Direct.fromExperienceDirect` further proves that for every actual root, every basis
+reached by following its constitutive relations belongs to this same account that meets the experiential
+criteria. These properties give the formal criterion of internality. Classifying that same root
+as strictly alien would require a basis on its constitutive path that lies outside the complete
+account. `ExperienceCriteria.Direct.directC2` rules out such a witness, so the opposite classification
+is impossible under the same reading. Whether a particular root currently feels anything is a separate question.
+
+Completeness enters in the quantifier
+over complete accounts. `ExperienceCriteria.Completeness.satisfiableForAnyStipulatedReality` also
+constructs such an account for each given reality. If another theory uses different predicates for
+internality or alien kind, `ExperienceCriteria.intrinsicConclusionWithReading` states the semantic
+connections needed to transfer the result.
+
+The unconditional result stated here concerns constitutive belonging. Later theorems state their own
+parameters and premises. For example, the true-void theorem
+`ConsciousnessTrueVoid.FromExperience.cgtvFromExperience` also quantifies over a presentation of terminal-role criteria.
+`SICIRefutation.excludesFamily` rules out every interpretation that entails the negation of the core
+claim under the same reading. For compatibility with a complete
+account, see `SICIRefutation.refutedIffObstruction` and `SICIRefutation.arbitraryClaimRefutedIff`.
+-/
 
 
 /-! ## CoreAudit_Lean419.lean -/
@@ -14,9 +55,10 @@ import Lean
   Core audit of A Dream That Never Happened and Continues to Burn
   Source: 2026-09-22 appendix, R5, R8, C1-C2, C17A, 98A,
   MPSG / UCSRT, AMWAN / DRACS / MACS / CW-LAMWAN.
-  This is an independently reconstructed interface-level formalization.
-  All substantive book bridges are explicit theorem hypotheses.
-  No global axioms or sorry. This corrected copy was checked with Lean 4.19.0.
+  This section separates the argument into interface theorems. Each signature states the local
+  premises used to pass between its predicates. The later direct proof, fromExperienceDirect,
+  defines belonging through experiential criteria and constitutive paths. Its own signature gives its inputs.
+  This section was checked in Lean 4.19.0 and introduces no global axioms or proof placeholders.
   Lean Prop is the metalanguage, not the object's FDE truth value.
 -/
 namespace DreamAudit
@@ -350,7 +392,7 @@ section Affect
 variable {A : Type u} {Q : Type v} {R : Type w} {W : Type z}
 variable {M : Type u} {Member : Type v}
 
--- The book-constitutive ancestry axiom is not a theorem of pure logic.
+-- The local premise genesisSource supplies the source witness for each present quality in qualitativeAncestry.
 theorem qualitativeAncestry (Primitive : A → Prop) (Presence : Q → Prop)
     (Ancestry : A → Q → Prop)
     (genesisSource : ∀ q, Presence q → ∃ a, Primitive a ∧ Ancestry a q)
@@ -474,7 +516,7 @@ theorem infiniteCarrierModel {Mode : Type u} :
     exact congrArg Prod.snd h
   · intro i; rfl
 
--- On a real Lean installation: lean CoreAudit.lean
+-- Verification commands below inspect the combined source.
 -- print axioms reports kernel-level dependencies, NOT the substantive local
 -- premises in theorem signatures. Inspect both the signature and this report.
 #print axioms sici1a
@@ -502,7 +544,7 @@ end DreamAudit
 /- Second-stage reconstruction of the 2026-09-22 appendix.
    R5.1, R5.2, C1/C2, 98A, MPSG and Worldfold.
    This file deliberately contains no user-declared axioms or proof placeholders.
-   It has NOT been compiled: the Lean executable is unavailable in this runtime.
+   This section is checked as part of the combined source.
    All claims are about the stated formal models, not empirical cosmology. -/
 namespace DreamAuditStage2
 universe u v w
@@ -659,8 +701,8 @@ end ModelM0
 section OntologyAudit
 variable {R : Type u}
 
--- Separating completeness and ontological kind. The meaning of the latter
--- cannot be inferred from ledger inclusion without ORC or a type criterion.
+-- Registered and Internal are separate predicates in this interface. The classify premise connects
+-- the independently supplied Internal predicate to a constitutive witness.
 def IntrinsicComplete (Registered : R → Prop) (Truthmaker : R → R → Prop)
     (r : R) : Prop := ∀ h, Truthmaker h r → Registered h
 
@@ -702,9 +744,9 @@ theorem orcWitnessStrength
     obtain ⟨t, ht, hn⟩ := h r hr hi
     exact hn (hc t ht)
 
--- A mixed-inventory ledger has two distinct root roles, all truthmakers
--- registered (including each root as its own truthmaker), while 'internal
--- to conscious kind' marks just one. It violates ORC, not completeness.
+-- Both roots satisfy this section's IntrinsicComplete. ConsciousKind is separately defined as r = true
+-- and marks just one. This tests an added classification against inclusion. The main theorem defines
+-- belonging through experiential criteria and the entire constitutive path.
 def AllRegistered (_ : Bool) : Prop := True
 def SelfTruthmaker (h r : Bool) : Prop := h = r
 def ConsciousKind (r : Bool) : Prop := r = true
@@ -836,7 +878,7 @@ end DreamAuditStage2
 /- Stage 3: SCPT / GARB / MSRB; count-lifting; A7 vs admissible
    positive states; structural terminal proof; based on appendix pp. 38,
    48-51, 62-63, 561-566, 579. No user axioms or proof holes.
-   Lean is not installed in this runtime: this source is UNCOMPILED.
+   This section is checked as part of the combined source.
    Classical reasoning is confined to the explicitly marked theorems.
    'Not' below is metalanguage negation, not FDE object negation. -/
 namespace DreamAuditStage3
@@ -1435,10 +1477,9 @@ theorem bookkeepingNotQualification :
   obtain ⟨_, _, _, impossible⟩ := qualified () True.intro
   exact impossible
 
--- There is an actually accounted qualitative bearer, and ALL makers
--- of BOTH roots are registered. Yet the second root has a different
--- interpretation of ontic kind. We do not assume the book's certificate
--- linking the second kind to an extra-ledger maker.
+-- Kind marks only true, while both roots and their makers are registered. The model tests whether
+-- having a bearer with Kind entails that every registered root has Kind. Kind is a separately
+-- specified predicate in this model.
 theorem qualifiedLedgerNotAllRoots :
     ModeQualified Experiences Bears Registered Kind ∧
     (∀ r, Registered r ∧ CompleteResponsibility Registered Makers r) ∧
@@ -1619,8 +1660,8 @@ theorem noStrongAlienAfterReview (initial g : Ledger R) (Maker : R → R → Pro
   obtain ⟨h, hm, ho⟩ := deriveExternalCertificate initial g Maker Conscious r rival review
   exact ho (review.covers r h (review.expands r registered) hm)
 
--- Membership closure is derived. A separate book-level claim or certificate
--- that this expanded ledger is conscious still has to be supplied.
+-- reachIsClosed proves closure under makers. This theorem takes Conscious as an arbitrary predicate,
+-- so qualification supplies its value on the canonical expansion.
 theorem noStrongAlienFromCanonicalExpansion (initial : Ledger R)
     (Maker : R → R → Prop) (Conscious : Ledger R → Prop)
     (qualification : Conscious (Reach initial Maker)) :
@@ -1656,9 +1697,10 @@ end C2Derived
 /-! ## SICI_Integrated_Audit.lean -/
 
 
-/- Appendix pp. 33, 37, 74–75, 81, 88. A scoped formalization
-   of the whole SICI-1A/B argument, with published semantic
-   and type-qualification premises exposed in BookInputs. -/
+/- Appendix pp. 33, 37, 74–75, 81, 88. Here siciEndToEnd combines SICI-1A/B in an abstract interface.
+   Vocabulary supplies separate fields for conscious-ground qualification and ontic belonging. BookInputs
+   connects those fields. The later ExperienceCriteria.Direct.fromExperienceDirect uses the constitutive
+   definitions directly and takes no BookInputs argument. -/
 namespace SICIIntegrated
 abbrev Ledger (R : Type) := R → Prop
 
@@ -1695,9 +1737,8 @@ structure Complete (v : Vocabulary R E) (g : Ledger R) : Prop where
   qualifiedCoverage : ∀ r, v.realityQualified r → g r
   closure : ∀ r, g r → FullResponsibility v g r
 
--- Semantic adequacy is a substantive book criterion, not a consequence
--- of the definition of complete. The last two fields are the C1 and C2
--- readings about what constitutes a qualified exteriority challenge.
+-- In this vocabulary semanticAdequacy connects Source and APTR to the three ground qualifications.
+-- The last two fields relate onticInternal and independentAlien to an outside maker.
 structure BookInputs (v : Vocabulary R E) (g : Ledger R) (Source : Prop) : Prop where
   semanticSource : Source
   semanticAdequacy : Source → APTR v g →
@@ -2108,13 +2149,15 @@ end IndependenceScope
 #print axioms IndependenceScope.notDetectedDoesNotMakeUnrelated
 
 
-/-! ## Experience_Only_Audit.lean -/
+/-! ## Occurrence with independently assigned ontic predicates (Experience_Only_Audit.lean) -/
 
 
-/- Strict audit. The target is SICI-1A/B at the level of bare logic:
-   roots, experience, ontic membership and alien-kind are separately
-   interpreted. The countermodel tests removal of the book's constraints,
-   not the book system with those constraints restored. -/
+/- This model has separately assignable fields for ontic internality (`internal`) and independent
+   alien kind (`alien`). The countermodel for `bareExperienceDoesNotEntail` keeps the occurrence
+   facts fixed and varies these fields to test whether occurrence determines this classification.
+   The later `ExperienceCriteria.Direct.fromExperienceDirect` defines internality through experiential
+   criteria, constitutive paths and inclusion. Compare the definitions of the predicates when
+   comparing the two readings of SICI. -/
 namespace ExperienceOnly
 
 structure Model where
@@ -2315,8 +2358,8 @@ theorem fromExperienceToScope (v : Reality E Q R)
       ThreeCriteria v l ∧ ∀ r, v.actualRoot r → ¬ OutsideMaker v l r :=
   fun l full => ⟨criteriaDerived v l actual full, outsideMakerCannotPass v l full⟩
 
--- Distinguish the native result from interpreting the intrinsically
--- typed conclusion in a richer vocabulary. This is the remaining step.
+-- This theorem transfers the conclusion to another vocabulary. The internalReading and alienReading
+-- premises state the semantic connections required for that transfer.
 theorem intrinsicConclusionWithReading (v : Reality E Q R) (l : Ledger E Q R)
     (actual : ∃ e, v.occurs e) (full : CompleteForSameReality v l)
     (Internal Alien : R → Prop)
@@ -2457,8 +2500,8 @@ end LawQuality
 namespace ExperienceCriteria.Direct
 variable {E Q R : Type}
 
--- transitive closure from the root through the actual constitutive makers;
--- seed is a reality entry, not the claim that the root grounds itself.
+-- seed is the zero-step path from r to itself. If r is actual, completeness ensures its inclusion.
+-- Each step uses one constitutive relation.
 inductive IntrinsicPath (v : Reality E Q R) (r : R) : R → Prop where
   | seed : IntrinsicPath v r r
   | step {a h} : IntrinsicPath v r a → v.responsibility h a → IntrinsicPath v r h
@@ -2535,10 +2578,9 @@ end ExperienceCriteria.Direct
 /-! ## Complete_Reality_Definition_Audit.lean -/
 
 
-/- Verification of the operational completeness definition used in
-   Experience_To_Criteria_Proof, based on main text p.169 and appendix p.75.
-   This concerns the same stipulated Reality and its ledger, not uniqueness
-   of the word 'complete' or a claim that humans have found all grounds. -/
+/- Operational completeness (main text p.169 and appendix p.75) means no omission relative to the
+   given reality. It permits extra candidates and records for episodes that do not occur. Inclusion
+   alone does not establish actuality or occurrence. faithfulLedger witnesses existence in the model. -/
 namespace ExperienceCriteria.Completeness
 variable {E Q R : Type}
 
@@ -2634,3 +2676,1467 @@ end ExperienceCriteria.Completeness
 #print axioms ExperienceCriteria.Completeness.missingRootAloneBreaksComplete
 #print axioms ExperienceCriteria.Completeness.missingBasisAloneBreaksComplete
 #print axioms ExperienceCriteria.Completeness.nonVacuousConcrete
+
+/-!
+# Consciousness and True Void
+
+This section formalizes the role characterization in C17A of the appendix
+to *A Dream That Never Happened and Continues to Burn*.
+`cgtvRM` provides the abstract C1/C2 composition. The constitutive-scope
+interpretation derives its terminal laws from the criterion-removal
+account in R7.1–R7.2 and pp. 146–147 of the appendix. The final theorem
+`FromExperience.cgtvFromExperience` combines this interpretation with the
+direct constitutive-responsibility proof.
+
+Verify the combined source with Lean 4.19.0.
+
+    lean Dream_Complete_Audit_EN.lean
+-/
+
+namespace ConsciousnessTrueVoid
+
+structure TerminalVocabulary (Logic Candidate Ground : Type) where
+  actualSystem : Logic → Prop
+  rtc : Logic → Candidate → Prop
+  cert : Logic → Candidate → Prop
+  exclusive : Logic → Candidate → Prop
+  realityQualified : Logic → Candidate → Prop
+  nontrivial : Logic → Candidate → Prop
+  boundary : Logic → Candidate → Prop
+  automaticImmunity : Logic → Candidate → Prop
+  claimsExhaustiveIdentity : Candidate → Ground → Prop
+  claimsExclusiveOwnership : Candidate → Ground → Prop
+  admissibleRival : Candidate → Ground → Prop
+  rootTerminalPredicate : Candidate → Ground → Prop
+  positiveTerminalCommitment : Candidate → Prop
+  determinateUse : Candidate → Prop
+  distinguishableRole : Candidate → Prop
+  objectifiable : Candidate → Prop
+  nonObjectifiable : Candidate → Prop
+  eligibleFinalGround : Candidate → Prop
+  eligibleExclusiveOwner : Candidate → Ground → Prop
+
+variable {Logic Candidate Ground Difference : Type}
+
+structure CompleteRootTerminalization
+    (t : TerminalVocabulary Logic Candidate Ground) (l : Logic) (f : Candidate)
+    (g : Ground) : Prop where
+  identity : t.claimsExhaustiveIdentity f g
+  ownership : t.claimsExclusiveOwnership f g
+  actual : t.actualSystem l
+  qualification : DreamAudit.RQETC t.rtc t.cert t.exclusive t.realityQualified l f
+  nontrivial : t.nontrivial l f
+
+def TerminalObjectification (t : TerminalVocabulary Logic Candidate Ground)
+    (l : Logic) (f : Candidate) (g : Ground) : Prop :=
+  t.rtc l f ∧ t.exclusive l f ∧ t.claimsExhaustiveIdentity f g ∧ t.objectifiable f
+
+def DeterminateTerminalOwner (t : TerminalVocabulary Logic Candidate Ground)
+    (f : Candidate) (g : Ground) : Prop :=
+  ∃ l, CompleteRootTerminalization t l f g ∧ t.eligibleFinalGround f
+
+def NamedResidualFloor (t : TerminalVocabulary Logic Candidate Ground)
+    (f : Candidate) (g : Ground) : Prop :=
+  t.admissibleRival f g ∧ t.eligibleFinalGround f
+
+def RootPredicateWithdrawal (t : TerminalVocabulary Logic Candidate Ground) (g : Ground) : Prop :=
+  ∀ p, t.rootTerminalPredicate p g → ¬ t.eligibleExclusiveOwner p g
+
+-- Each terminal commitment is assessed at the level of admissible submissions.
+structure TerminalInputs (t : TerminalVocabulary Logic Candidate Ground)
+    (QualificationDifference : Difference → Logic → Candidate → Prop) : Prop where
+  qdl : ∀ l f, t.realityQualified l f → t.nontrivial l f →
+    ∃ d, QualificationDifference d l f
+  differenceMarksBoundary : ∀ l f d, QualificationDifference d l f → t.boundary l f
+  noBoundaryImmunity : ∀ l f, t.actualSystem l → t.boundary l f → ¬ t.automaticImmunity l f
+  exhaustiveExclusivePositive : ∀ f g, t.claimsExhaustiveIdentity f g →
+    t.claimsExclusiveOwnership f g → t.positiveTerminalCommitment f
+  rivalPositive : ∀ f g, t.admissibleRival f g → t.positiveTerminalCommitment f
+  predicatePositive : ∀ p g, t.rootTerminalPredicate p g → t.positiveTerminalCommitment p
+  positiveRole : ∀ f, t.positiveTerminalCommitment f → t.determinateUse f ∧ t.distinguishableRole f
+  roleObjectifiable : ∀ f, t.determinateUse f → t.distinguishableRole f → t.objectifiable f
+  nrfNamed : ∀ f g, (∃ l, TerminalObjectification t l f g) →
+    t.objectifiable f → ¬ t.eligibleFinalGround f
+  nrfRival : ∀ f g, t.admissibleRival f g → t.objectifiable f → ¬ t.eligibleFinalGround f
+  nrfPredicate : ∀ p g, t.rootTerminalPredicate p g → t.objectifiable p →
+    ¬ t.eligibleExclusiveOwner p g
+
+variable {t : TerminalVocabulary Logic Candidate Ground}
+variable {qualificationDifference : Difference → Logic → Candidate → Prop}
+
+theorem pdor (inputs : TerminalInputs t qualificationDifference) (f : Candidate)
+    (positive : t.positiveTerminalCommitment f) : t.objectifiable f := by
+  obtain ⟨determinate, distinguishable⟩ := inputs.positiveRole f positive
+  exact inputs.roleObjectifiable f determinate distinguishable
+
+theorem sameLogicRtob (inputs : TerminalInputs t qualificationDifference)
+    (l : Logic) (f : Candidate) (g : Ground) (claim : CompleteRootTerminalization t l f g) :
+    (∃ d, qualificationDifference d l f) ∧
+    ¬ t.automaticImmunity l f ∧ ¬ t.eligibleFinalGround f := by
+  have difference := inputs.qdl l f claim.qualification.2.2.2 claim.nontrivial
+  have boundary : t.boundary l f := by
+    obtain ⟨d, qualified⟩ := difference
+    exact inputs.differenceMarksBoundary l f d qualified
+  have objectifiable := pdor inputs f
+    (inputs.exhaustiveExclusivePositive f g claim.identity claim.ownership)
+  have objectification : TerminalObjectification t l f g :=
+    ⟨claim.qualification.1, claim.qualification.2.2.1, claim.identity, objectifiable⟩
+  exact ⟨difference, inputs.noBoundaryImmunity l f claim.actual boundary,
+    inputs.nrfNamed f g ⟨l, objectification⟩ objectifiable⟩
+
+theorem noDeterminateOwner (inputs : TerminalInputs t qualificationDifference) (g : Ground) :
+    ¬ ∃ f, DeterminateTerminalOwner t f g := by
+  rintro ⟨f, l, claim, eligible⟩
+  exact (sameLogicRtob inputs l f g claim).2.2 eligible
+
+theorem noNamedFloor (inputs : TerminalInputs t qualificationDifference) (g : Ground) :
+    ¬ ∃ f, NamedResidualFloor t f g :=
+  DreamAudit.ret t.admissibleRival t.positiveTerminalCommitment t.objectifiable
+    t.eligibleFinalGround inputs.rivalPositive (pdor inputs) inputs.nrfRival g
+
+theorem rootWithdrawal (inputs : TerminalInputs t qualificationDifference) (g : Ground) :
+    RootPredicateWithdrawal t g := by
+  intro p submitted
+  exact inputs.nrfPredicate p g submitted (pdor inputs p (inputs.predicatePositive p g submitted))
+
+section ConsciousGround
+
+variable {Experience : Type}
+
+abbrev ConsciousTerminalVocabulary (Logic Candidate : Type) :=
+  TerminalVocabulary Logic Candidate (SICIIntegrated.Ledger Candidate)
+
+def NoIndependentAlienGroundCG (v : SICIIntegrated.Vocabulary Candidate Experience)
+    (g : SICIIntegrated.Ledger Candidate) : Prop :=
+  ¬ ∃ r, v.actualRoot r ∧ (¬ v.onticInternal g r ∨ v.independentAlien g r)
+
+def RootTerminalProfileCG (v : SICIIntegrated.Vocabulary Candidate Experience)
+    (t : ConsciousTerminalVocabulary Logic Candidate) (g : SICIIntegrated.Ledger Candidate) : Prop :=
+  DreamAudit.RootTerminalProfile (NoIndependentAlienGroundCG v g)
+    (¬ ∃ f, DeterminateTerminalOwner t f g)
+    (¬ ∃ f, NamedResidualFloor t f g) (RootPredicateWithdrawal t g)
+
+def NoExclusiveTerminalResidueCG (v : SICIIntegrated.Vocabulary Candidate Experience)
+    (t : ConsciousTerminalVocabulary Logic Candidate) (g : SICIIntegrated.Ledger Candidate) : Prop :=
+  NoIndependentAlienGroundCG v g ∧
+  (¬ ∃ f, DeterminateTerminalOwner t f g) ∧ (¬ ∃ f, NamedResidualFloor t f g)
+
+def TrueVoidCoreCG (v : SICIIntegrated.Vocabulary Candidate Experience)
+    (t : ConsciousTerminalVocabulary Logic Candidate) (g : SICIIntegrated.Ledger Candidate) : Prop :=
+  NoExclusiveTerminalResidueCG v t g ∧ RootPredicateWithdrawal t g
+
+theorem rootModeRoleEquiv (v : SICIIntegrated.Vocabulary Candidate Experience)
+    (t : ConsciousTerminalVocabulary Logic Candidate) (g : SICIIntegrated.Ledger Candidate) :
+    RootTerminalProfileCG v t g ↔ TrueVoidCoreCG v t g :=
+  DreamAudit.cgtvRoleEquiv (NoIndependentAlienGroundCG v g)
+    (¬ ∃ f, DeterminateTerminalOwner t f g)
+    (¬ ∃ f, NamedResidualFloor t f g) (RootPredicateWithdrawal t g)
+
+def SilentRootH (v : SICIIntegrated.Vocabulary Candidate Experience)
+    (t : ConsciousTerminalVocabulary Logic Candidate) (h : Candidate) : Prop :=
+  v.actualRoot h ∧ t.nonObjectifiable h ∧ ¬ t.positiveTerminalCommitment h
+
+theorem silentHNeutrality (v : SICIIntegrated.Vocabulary Candidate Experience)
+    (t : ConsciousTerminalVocabulary Logic Candidate) (g : SICIIntegrated.Ledger Candidate)
+    (inputs : TerminalInputs t qualificationDifference)
+    (sici : ∀ r, v.actualRoot r → v.onticInternal g r ∧ ¬ v.independentAlien g r)
+    (h : Candidate) (silent : SilentRootH v t h) :
+    v.onticInternal g h ∧ ¬ v.independentAlien g h ∧
+    ¬ DeterminateTerminalOwner t h g ∧ ¬ NamedResidualFloor t h g := by
+  obtain ⟨internal, noAlien⟩ := sici h silent.1
+  refine ⟨internal, noAlien, ?_, ?_⟩
+  · rintro ⟨_, terminal, _⟩
+    exact silent.2.2 (inputs.exhaustiveExclusivePositive h g terminal.identity terminal.ownership)
+  · intro rival
+    exact silent.2.2 (inputs.rivalPositive h g rival.1)
+
+theorem cgtvRM (v : SICIIntegrated.Vocabulary Candidate Experience)
+    (t : ConsciousTerminalVocabulary Logic Candidate) (g : SICIIntegrated.Ledger Candidate)
+    (source : Prop) (occurs : ∃ e, v.experience e) (complete : SICIIntegrated.Complete v g)
+    (book : SICIIntegrated.BookInputs v g source)
+    (inputs : TerminalInputs t qualificationDifference) :
+    SICIIntegrated.ConsciousGround v g ∧ TrueVoidCoreCG v t g := by
+  obtain ⟨consciousGround, sici⟩ := SICIIntegrated.siciEndToEnd v g source occurs complete book
+  have noAlien : NoIndependentAlienGroundCG v g :=
+    DreamAudit.noIndependentAlien v.actualRoot (v.onticInternal g) (v.independentAlien g)
+      (fun r actual => (sici r actual).1) (fun r actual => (sici r actual).2)
+  have profile : RootTerminalProfileCG v t g :=
+    ⟨noAlien, noDeterminateOwner inputs g, noNamedFloor inputs g, rootWithdrawal inputs g⟩
+  exact ⟨consciousGround, (rootModeRoleEquiv v t g).mp profile⟩
+
+end ConsciousGround
+
+/-!
+The scope test concerns the identity of a form in its submitted terminal
+role. A criterion is constitutive when the role requires that criterion.
+The removal test holds every other criterion available. The ground or
+experience being described can still be present after that test.
+-/
+namespace ConstitutiveScope
+
+variable {Criterion : Type}
+
+def RetainsRole (required available : Criterion → Prop) : Prop :=
+  ∀ c, required c → available c
+
+def WithoutCriterion (removed : Criterion) : Criterion → Prop :=
+  fun c => c ≠ removed
+
+def BoundaryAt (required : Criterion → Prop) (removed : Criterion) : Prop :=
+  RetainsRole required (fun _ => True) ∧
+  ¬ RetainsRole required (WithoutCriterion removed)
+
+def FrameBound (required : Criterion → Prop) : Prop :=
+  ∃ removed, BoundaryAt required removed
+
+def FrameworkIndependent (required : Criterion → Prop) : Prop :=
+  ∀ removed, RetainsRole required (WithoutCriterion removed)
+
+theorem boundaryAtRequired {required : Criterion → Prop} {c : Criterion} (hc : required c) :
+    BoundaryAt required c := by
+  refine ⟨fun _ _ => True.intro, ?_⟩
+  intro retained
+  exact retained c hc rfl
+
+theorem frameBoundExcludesIndependence {required : Criterion → Prop} (bound : FrameBound required) :
+    ¬ FrameworkIndependent required := by
+  rintro independent
+  obtain ⟨c, _, losesRole⟩ := bound
+  exact losesRole (independent c)
+
+-- Identity criteria concern the candidate's submitted role. Qualification
+-- criteria concern reality-directed certification within a particular logic.
+structure Presentation (Logic Candidate Ground Criterion : Type) where
+  actualSystem : Logic → Prop
+  rtc : Logic → Candidate → Prop
+  cert : Logic → Candidate → Prop
+  exclusive : Logic → Candidate → Prop
+  realityQualified : Logic → Candidate → Prop
+  qualificationCriteria : Logic → Candidate → Criterion → Prop
+  identityCriteria : Candidate → Criterion → Prop
+  claimExhaustiveIdentity : Candidate → Ground → Prop
+  claimExclusiveOwnership : Candidate → Ground → Prop
+  proposeDistinctRival : Candidate → Ground → Prop
+  submitRootPredicate : Candidate → Ground → Prop
+  finalGroundAdequacy : Candidate → Prop
+  exclusiveOwnerAdequacy : Candidate → Ground → Prop
+
+def Presentation.terminal (p : Presentation Logic Candidate Ground Criterion) :
+    TerminalVocabulary Logic Candidate Ground where
+  actualSystem := p.actualSystem
+  rtc := p.rtc
+  cert := p.cert
+  exclusive := p.exclusive
+  realityQualified := p.realityQualified
+  nontrivial l f := ∃ c, p.qualificationCriteria l f c
+  boundary l f := FrameBound (p.qualificationCriteria l f)
+  automaticImmunity l f := FrameworkIndependent (p.qualificationCriteria l f)
+  claimsExhaustiveIdentity := p.claimExhaustiveIdentity
+  claimsExclusiveOwnership f g := p.claimExclusiveOwnership f g ∧ ∃ c, p.identityCriteria f c
+  admissibleRival f g := p.proposeDistinctRival f g ∧ ∃ c, p.identityCriteria f c
+  rootTerminalPredicate f g := p.submitRootPredicate f g ∧ ∃ c, p.identityCriteria f c
+  positiveTerminalCommitment f := ∃ c, p.identityCriteria f c
+  determinateUse f := ∃ c, p.identityCriteria f c
+  distinguishableRole f := FrameBound (p.identityCriteria f)
+  objectifiable f := FrameBound (p.identityCriteria f)
+  nonObjectifiable f := ∀ c, ¬ p.identityCriteria f c
+  eligibleFinalGround f := p.finalGroundAdequacy f ∧ FrameworkIndependent (p.identityCriteria f)
+  eligibleExclusiveOwner f g :=
+    p.exclusiveOwnerAdequacy f g ∧ FrameworkIndependent (p.identityCriteria f)
+
+def Presentation.qualificationDifferenceAt (p : Presentation Logic Candidate Ground Criterion)
+    (c : Criterion) (l : Logic) (f : Candidate) : Prop :=
+  BoundaryAt (p.qualificationCriteria l f) c
+
+theorem terminalInputs (p : Presentation Logic Candidate Ground Criterion) :
+    TerminalInputs p.terminal p.qualificationDifferenceAt where
+  qdl := by
+    intro _ _ _ nontrivial
+    obtain ⟨c, required⟩ := nontrivial
+    exact ⟨c, boundaryAtRequired required⟩
+  differenceMarksBoundary := fun _ _ c difference => ⟨c, difference⟩
+  noBoundaryImmunity := fun _ _ _ boundary => frameBoundExcludesIndependence boundary
+  exhaustiveExclusivePositive := fun _ _ _ exclusiveClaim => exclusiveClaim.2
+  rivalPositive := fun _ _ rival => rival.2
+  predicatePositive := fun _ _ predicate => predicate.2
+  positiveRole := by
+    intro _ positive
+    obtain ⟨c, required⟩ := positive
+    exact ⟨⟨c, required⟩, ⟨c, boundaryAtRequired required⟩⟩
+  roleObjectifiable := fun _ _ distinguishable => distinguishable
+  nrfNamed := fun _ _ _ bound eligible => frameBoundExcludesIndependence bound eligible.2
+  nrfRival := fun _ _ _ bound eligible => frameBoundExcludesIndependence bound eligible.2
+  nrfPredicate := fun _ _ _ bound eligible => frameBoundExcludesIndependence bound eligible.2
+
+theorem cgtvWithConstitutiveScope {Experience : Type}
+    (v : SICIIntegrated.Vocabulary Candidate Experience)
+    (p : Presentation Logic Candidate (SICIIntegrated.Ledger Candidate) Criterion)
+    (g : SICIIntegrated.Ledger Candidate) (source : Prop)
+    (occurs : ∃ e, v.experience e) (complete : SICIIntegrated.Complete v g)
+    (book : SICIIntegrated.BookInputs v g source) :
+    SICIIntegrated.ConsciousGround v g ∧ TrueVoidCoreCG v p.terminal g :=
+  cgtvRM v p.terminal g source occurs complete book (terminalInputs p)
+
+end ConstitutiveScope
+
+namespace FromExperience
+
+open ExperienceCriteria
+
+variable {E Q R Criterion : Type}
+
+def NoIndependentAlienGround (v : Reality E Q R) (l : Ledger E Q R) : Prop :=
+  ¬ ∃ r, v.actualRoot r ∧
+    (¬ Direct.OnticInternalByResponsibility v l r ∨ Direct.StrictAlienByResponsibility v l r)
+
+def TrueVoidByResponsibility (v : Reality E Q R) (l : Ledger E Q R)
+    (p : ConstitutiveScope.Presentation Logic Candidate (Ledger E Q R) Criterion) : Prop :=
+  DreamAudit.TrueVoidRootMode (NoIndependentAlienGround v l)
+    (¬ ∃ f, DeterminateTerminalOwner p.terminal f l)
+    (¬ ∃ f, NamedResidualFloor p.terminal f l) (RootPredicateWithdrawal p.terminal l)
+
+theorem cgtvForEveryCompleteLedger (v : Reality E Q R)
+    (p : ConstitutiveScope.Presentation Logic Candidate (Ledger E Q R) Criterion)
+    (occurs : ∃ e, v.occurs e) (l : Ledger E Q R) (full : CompleteForSameReality v l) :
+    ThreeCriteria v l ∧ TrueVoidByResponsibility v l p := by
+  have sici := Direct.fromExperienceDirect v occurs l full
+  have noAlien : NoIndependentAlienGround v l :=
+    DreamAudit.noIndependentAlien v.actualRoot
+      (Direct.OnticInternalByResponsibility v l) (Direct.StrictAlienByResponsibility v l)
+      (fun r actual => (sici r actual).1) (fun r actual => (sici r actual).2)
+  have terminal := ConstitutiveScope.terminalInputs p
+  exact ⟨criteriaDerived v l occurs full, DreamAudit.cgtvEstablished _ _ _ _ noAlien
+    (noDeterminateOwner terminal l) (noNamedFloor terminal l) (rootWithdrawal terminal l)⟩
+
+theorem cgtvFromExperience (v : Reality E Q R)
+    (p : ConstitutiveScope.Presentation Logic Candidate (Ledger E Q R) Criterion)
+    (occurs : ∃ e, v.occurs e) :
+    ∃ l, CompleteForSameReality v l ∧ ThreeCriteria v l ∧ TrueVoidByResponsibility v l p := by
+  obtain ⟨l, full⟩ := Completeness.satisfiableForAnyStipulatedReality v
+  exact ⟨l, full, cgtvForEveryCompleteLedger v p occurs l full⟩
+
+end FromExperience
+end ConsciousnessTrueVoid
+
+#print axioms ConsciousnessTrueVoid.sameLogicRtob
+#print axioms ConsciousnessTrueVoid.silentHNeutrality
+#print axioms ConsciousnessTrueVoid.rootModeRoleEquiv
+#print axioms ConsciousnessTrueVoid.cgtvRM
+#print axioms ConsciousnessTrueVoid.ConstitutiveScope.frameBoundExcludesIndependence
+#print axioms ConsciousnessTrueVoid.ConstitutiveScope.terminalInputs
+#print axioms ConsciousnessTrueVoid.FromExperience.cgtvFromExperience
+
+/-!
+## Affective orientation and rational stabilization
+
+This section formalizes the constitutive claims in the appendix
+VPIR / AIRD / AGRT and LNRGN / LCRS. A goal's priority has a finite
+certificate of contributions from active ideals. A finite lived story
+has actual transitions with memory, stable roles, and elapsed time.
+-/
+
+namespace DreamAudit.AffectAndReason
+
+universe u v w x
+
+section PracticalReason
+
+variable {World : Type u} {Ideal : Type v} {Goal : Type w} {Rule : Type x}
+
+structure Practice (World : Type u) (Ideal : Type v) (Goal : Type w) (Rule : Type x) where
+  activeIdeal : World → Ideal → Prop
+  value : Ideal → Goal → Nat
+  means : Rule → Goal → Prop
+  persists : World → Goal → Option Rule → Prop
+
+def goalWeight (value : Ideal → Goal → Nat) (goal : Goal) : List Ideal → Nat
+  | [] => 0
+  | ideal :: rest => value ideal goal + goalWeight value goal rest
+
+theorem weightHasSource (value : Ideal → Goal → Nat) (goal : Goal)
+    (ideals : List Ideal) (positive : 0 < goalWeight value goal ideals) :
+    ∃ ideal, ideal ∈ ideals ∧ 0 < value ideal goal := by
+  induction ideals with
+  | nil => exact False.elim (Nat.not_lt_zero 0 positive)
+  | cons first rest ih =>
+    by_cases h : 0 < value first goal
+    · exact ⟨first, List.mem_cons_self, h⟩
+    · have zero : value first goal = 0 := Nat.eq_zero_of_not_pos h
+      have restPositive : 0 < goalWeight value goal rest := by
+        simpa [goalWeight, zero] using positive
+      obtain ⟨source, active, weight⟩ := ih restPositive
+      exact ⟨source, List.mem_cons_of_mem first active, weight⟩
+
+def GoalPriority (p : Practice World Ideal Goal Rule) (world : World) (goal : Goal) : Prop :=
+  ∃ sources : List Ideal, (∀ ideal, ideal ∈ sources → p.activeIdeal world ideal) ∧
+    0 < goalWeight p.value goal sources
+
+def PracticalRole (p : Practice World Ideal Goal Rule) (r : Rule) (world : World) (goal : Goal) : Prop :=
+  p.means r goal ∧ GoalPriority p world goal
+
+def PracticalRoleFromIdeal (p : Practice World Ideal Goal Rule)
+    (r : Rule) (world : World) (goal : Goal) (ideal : Ideal) : Prop :=
+  p.means r goal ∧ p.activeIdeal world ideal ∧ 0 < p.value ideal goal
+
+def AffectPresent (p : Practice World Ideal Goal Rule) (world : World) : Prop :=
+  ∃ ideal, p.activeIdeal world ideal
+
+-- VPIR. Means and goal priority are supplied by different parts of the model.
+theorem vpir (p : Practice World Ideal Goal Rule) (r : Rule) (world : World) (goal : Goal)
+    (role : PracticalRole p r world goal) :
+    ∃ ideal, PracticalRoleFromIdeal p r world goal ideal := by
+  obtain ⟨sources, active, positive⟩ := role.2
+  obtain ⟨ideal, member, contributes⟩ := weightHasSource p.value goal sources positive
+  exact ⟨ideal, role.1, active ideal member, contributes⟩
+
+theorem practicalRoleOfIdeal (p : Practice World Ideal Goal Rule)
+    (r : Rule) (world : World) (goal : Goal) (ideal : Ideal)
+    (source : PracticalRoleFromIdeal p r world goal ideal) : PracticalRole p r world goal := by
+  refine ⟨source.1, [ideal], ?_, ?_⟩
+  · intro a member
+    rw [List.mem_singleton.mp member]
+    exact source.2.1
+  · simpa [goalWeight] using source.2.2
+
+def Practice.withoutIdeal (p : Practice World Ideal Goal Rule)
+    (removed : Ideal) : Practice World Ideal Goal Rule :=
+  { p with activeIdeal := fun world ideal => p.activeIdeal world ideal ∧ ideal ≠ removed }
+
+-- AIRD. Removing an ideal removes the role indexed by that very ideal.
+theorem airdSameIdeal (p : Practice World Ideal Goal Rule)
+    (r : Rule) (world : World) (goal : Goal) (removed : Ideal) :
+    ¬ PracticalRoleFromIdeal (p.withoutIdeal removed) r world goal removed := by
+  intro role
+  exact role.2.1.2 rfl
+
+-- Loss of the sole value source also removes the goal-level practical role.
+theorem aird (p : Practice World Ideal Goal Rule)
+    (r : Rule) (world : World) (goal : Goal) (removed : Ideal)
+    (soleSource : ∀ ideal, p.activeIdeal world ideal → 0 < p.value ideal goal → ideal = removed) :
+    ¬ PracticalRole (p.withoutIdeal removed) r world goal := by
+  intro role
+  obtain ⟨ideal, _, active, positive⟩ := vpir (p.withoutIdeal removed) r world goal role
+  exact active.2 (soleSource ideal active.1 positive)
+
+def GuardianRole (p : Practice World Ideal Goal Rule) (r : Rule) (world : World) : Prop :=
+  ∃ goal, PracticalRole p r world goal ∧ p.persists world goal (some r) ∧ ¬ p.persists world goal none
+
+-- AGRT. The deletion comparison fixes the world and goal.
+theorem agrt (p : Practice World Ideal Goal Rule) (r : Rule) (world : World) (goal : Goal)
+    (role : PracticalRole p r world goal) (withRule : p.persists world goal (some r))
+    (withoutRule : ¬ p.persists world goal none) : GuardianRole p r world :=
+  ⟨goal, role, withRule, withoutRule⟩
+
+theorem guardianRoleSource (p : Practice World Ideal Goal Rule) :
+    ∀ r world, GuardianRole p r world → AffectPresent p world := by
+  intro r world guardian
+  obtain ⟨goal, role, _, _⟩ := guardian
+  obtain ⟨ideal, _, active, _⟩ := vpir p r world goal role
+  exact ⟨ideal, active⟩
+
+theorem noAffectNoGuardianDerived (p : Practice World Ideal Goal Rule) :
+    ∀ world, ¬ AffectPresent p world → ∀ r, ¬ GuardianRole p r world :=
+  DreamAudit.noAffectNoGuardian (AffectPresent p) (GuardianRole p) (guardianRoleSource p)
+
+end PracticalReason
+
+section PersistentNarrative
+
+variable {Event : Type u} {Person : Type v} {Direction : Type w}
+
+structure Episodes (Event : Type u) (Person : Type v) (Direction : Type w) where
+  actual : Event → Prop
+  moment : Event → Nat
+  subject : Event → Person
+  other : Event → Person
+  direction : Event → Direction
+  livedImportance : Event → Prop
+  remembers : Event → Event → Prop
+
+def SameDirectedRelation (s : Episodes Event Person Direction) (first latest : Event) : Prop :=
+  s.subject first = s.subject latest ∧ s.other first = s.other latest ∧
+    s.direction first = s.direction latest
+
+structure EpisodeLink (s : Episodes Event Person Direction) (first latest : Event) : Prop where
+  origin : s.actual first
+  arrival : s.actual latest
+  advances : s.moment first < s.moment latest
+  remembers : s.remembers latest first
+  retains : SameDirectedRelation s first latest
+
+-- A finite, nonempty history through actual continuation events.
+inductive History (Link : Event → Event → Prop) : Event → Event → Prop where
+  | one {first latest} : Link first latest → History Link first latest
+  | extend {first middle latest} :
+      History Link first middle → Link middle latest → History Link first latest
+
+theorem History.map {Link Next : Event → Event → Prop} {first latest : Event}
+    (history : History Link first latest) (includeLink : ∀ a b, Link a b → Next a b) :
+    History Next first latest := by
+  induction history with
+  | one link => exact .one (includeLink _ _ link)
+  | extend _ link ih => exact .extend ih (includeLink _ _ link)
+
+theorem History.lastLink {Link : Event → Event → Prop} {first latest : Event}
+    (history : History Link first latest) : ∃ prior, Link prior latest := by
+  cases history with
+  | one link => exact ⟨_, link⟩
+  | extend _ link => exact ⟨_, link⟩
+
+def PersistentLoveNarrative (s : Episodes Event Person Direction) (first latest : Event) : Prop :=
+  s.livedImportance first ∧ s.subject first ≠ s.other first ∧ History (EpisodeLink s) first latest
+
+structure Continuity (s : Episodes Event Person Direction) (first latest : Event) : Prop where
+  origin : s.actual first
+  arrival : s.actual latest
+  advances : s.moment first < s.moment latest
+  retains : SameDirectedRelation s first latest
+
+theorem continuityAlongHistory (s : Episodes Event Person Direction) {first latest : Event}
+    (history : History (EpisodeLink s) first latest) : Continuity s first latest := by
+  induction history with
+  | one link => exact ⟨link.origin, link.arrival, link.advances, link.retains⟩
+  | extend _ link ih =>
+    obtain ⟨a, b, d⟩ := ih.retains
+    obtain ⟨c, e, f⟩ := link.retains
+    exact ⟨ih.origin, link.arrival, Nat.lt_trans ih.advances link.advances,
+      a.trans c, b.trans e, d.trans f⟩
+
+-- LNRGN. Continuity and a memory link are necessary for this same lived history.
+theorem lnrgn (s : Episodes Event Person Direction) (first latest : Event)
+    (story : PersistentLoveNarrative s first latest) :
+    Continuity s first latest ∧ ∃ prior, s.remembers latest prior := by
+  obtain ⟨prior, link⟩ := story.2.2.lastLink
+  exact ⟨continuityAlongHistory s story.2.2, ⟨prior, link.remembers⟩⟩
+
+structure RationalStabilization (s : Episodes Event Person Direction)
+    (links : List (Event × Event)) (first latest : Event) : Prop where
+  follows : History (fun a b => (a, b) ∈ links) first latest
+  stableActualLinks : ∀ pair, pair ∈ links → EpisodeLink s pair.1 pair.2
+
+theorem recordActualStabilization (s : Episodes Event Person Direction) {first latest : Event}
+    (history : History (EpisodeLink s) first latest) :
+    ∃ links, RationalStabilization s links first latest := by
+  induction history with
+  | @one b link =>
+    refine ⟨[(first, b)], ⟨History.one List.mem_cons_self, ?_⟩⟩
+    intro pair member
+    cases member with
+    | head => exact link
+    | tail _ absent => cases absent
+  | @extend b c _ link ih =>
+    obtain ⟨links, recorded⟩ := ih
+    have lifted : History (fun x y => (x, y) ∈ (b, c) :: links) first b :=
+      recorded.follows.map (fun _ _ member => List.mem_cons_of_mem (b, c) member)
+    refine ⟨(b, c) :: links, ⟨History.extend lifted List.mem_cons_self, ?_⟩⟩
+    intro pair member
+    cases member with
+    | head => exact link
+    | tail _ earlier => exact recorded.stableActualLinks pair earlier
+
+-- LCRS. Reconstruct a stable transition structure from the actual history.
+theorem lcrs (s : Episodes Event Person Direction) (first latest : Event)
+    (story : PersistentLoveNarrative s first latest) :
+    ∃ links, RationalStabilization s links first latest :=
+  recordActualStabilization s story.2.2
+
+theorem lnrgnMemoryWithdrawal (s : Episodes Event Person Direction) (first latest : Event) :
+    ¬ PersistentLoveNarrative { s with remembers := fun _ _ => False } first latest := by
+  intro story
+  obtain ⟨_, absent⟩ := (lnrgn { s with remembers := fun _ _ => False } first latest story).2
+  exact absent
+
+end PersistentNarrative
+end DreamAudit.AffectAndReason
+
+#print axioms DreamAudit.AffectAndReason.vpir
+#print axioms DreamAudit.AffectAndReason.airdSameIdeal
+#print axioms DreamAudit.AffectAndReason.aird
+#print axioms DreamAudit.AffectAndReason.agrt
+#print axioms DreamAudit.AffectAndReason.guardianRoleSource
+#print axioms DreamAudit.AffectAndReason.noAffectNoGuardianDerived
+#print axioms DreamAudit.AffectAndReason.lnrgn
+#print axioms DreamAudit.AffectAndReason.lcrs
+#print axioms DreamAudit.AffectAndReason.lnrgnMemoryWithdrawal
+
+/-!
+## Miracle and divine power
+
+R6 and formal cores XX–XXI of the appendix. The root proof uses a witnessed
+occurrence and the True Void proof for the same complete ledger. The
+episode indexes the witness to occurrence. The rule argument measures
+constitutive priority. The five dynamic roles are established using actual
+transitions and their scope-specific effects.
+-/
+
+namespace DreamAudit.MiracleAndDivinePower
+
+open ExperienceCriteria ConsciousnessTrueVoid
+
+section Miracle
+
+variable {E Q R Logic Candidate Criterion : Type}
+
+structure MiracleCore (v : Reality E Q R)
+    (p : ConstitutiveScope.Presentation Logic Candidate (Ledger E Q R) Criterion)
+    (l : Ledger E Q R) (e : E) : Prop where
+  occurs : v.occurs e
+  complete : CompleteForSameReality v l
+  trueVoid : FromExperience.TrueVoidByResponsibility v l p
+
+theorem miracleOnCompleteLedger (v : Reality E Q R)
+    (p : ConstitutiveScope.Presentation Logic Candidate (Ledger E Q R) Criterion)
+    (l : Ledger E Q R) (e : E) (actual : v.occurs e) (complete : CompleteForSameReality v l) :
+    MiracleCore v p l e :=
+  ⟨actual, complete, (FromExperience.cgtvForEveryCompleteLedger v p ⟨e, actual⟩ l complete).2⟩
+
+theorem miracleFromOccurrence (v : Reality E Q R)
+    (p : ConstitutiveScope.Presentation Logic Candidate (Ledger E Q R) Criterion)
+    (e : E) (actual : v.occurs e) : ∃ l, MiracleCore v p l e := by
+  obtain ⟨l, complete, _, trueVoid⟩ := FromExperience.cgtvFromExperience v p ⟨e, actual⟩
+  exact ⟨l, actual, complete, trueVoid⟩
+
+-- The manifestation face retains this occurrence in the same complete ledger.
+theorem MiracleCore.manifestationFace {v : Reality E Q R}
+    {p : ConstitutiveScope.Presentation Logic Candidate (Ledger E Q R) Criterion}
+    {l : Ledger E Q R} {e : E} (core : MiracleCore v p l e) :
+    v.occurs e ∧ RetainsSpecificity v l e :=
+  ⟨core.occurs, core.complete.1 e core.occurs⟩
+
+-- Any submitted name for void is subject to the same test for a final floor.
+theorem MiracleCore.voidOfVoid {v : Reality E Q R}
+    {p : ConstitutiveScope.Presentation Logic Candidate (Ledger E Q R) Criterion}
+    {l : Ledger E Q R} {e : E} (core : MiracleCore v p l e) (voidName : Candidate) :
+    ¬ NamedResidualFloor p.terminal voidName l :=
+  fun floor => core.trueVoid.1.2.2 ⟨voidName, floor⟩
+
+-- A terminal owner here entails exhaustive identity and exclusive ownership.
+theorem MiracleCore.noExhaustiveTerminalOwner {v : Reality E Q R}
+    {p : ConstitutiveScope.Presentation Logic Candidate (Ledger E Q R) Criterion}
+    {l : Ledger E Q R} {e : E} (core : MiracleCore v p l e) :
+    ¬ ∃ form, DeterminateTerminalOwner p.terminal form l :=
+  core.trueVoid.1.2.1
+
+def MiracleProjection (v : Reality E Q R)
+    (p : ConstitutiveScope.Presentation Logic Candidate (Ledger E Q R) Criterion)
+    (l : Ledger E Q R) (represents : E → Candidate → Prop) (e : E) : Prop :=
+  v.occurs e ∧ ¬ ∃ form, represents e form ∧ DeterminateTerminalOwner p.terminal form l
+
+theorem MiracleCore.projection {v : Reality E Q R}
+    {p : ConstitutiveScope.Presentation Logic Candidate (Ledger E Q R) Criterion}
+    {l : Ledger E Q R} {e : E} (core : MiracleCore v p l e) (represents : E → Candidate → Prop) :
+    MiracleProjection v p l represents e := by
+  refine ⟨core.occurs, ?_⟩
+  rintro ⟨form, _, owner⟩
+  exact core.noExhaustiveTerminalOwner ⟨form, owner⟩
+
+-- A registered observation supplies a contrast with a reference case.
+-- The binary cut factors through the readout of that observation.
+theorem actualFirstTrace (v : Reality E Q R) {Reading : Type} (readout : E → Reading)
+    (e reference : E) (actual : v.occurs e) (different : readout reference ≠ readout e) :
+    ∃ cut : E → Bool, v.occurs e ∧ cut e = false ∧ cut reference = true ∧
+      (∀ bit, ∃ caseOf, cut caseOf = bit) := by
+  classical
+  let cut : E → Bool := fun caseOf => if readout caseOf = readout e then false else true
+  have origin : cut e = false := by simp [cut]
+  have contrast : cut reference = true := by simp [cut, different]
+  refine ⟨cut, actual, origin, contrast, ?_⟩
+  intro bit
+  cases bit with
+  | false => exact ⟨e, origin⟩
+  | true => exact ⟨reference, contrast⟩
+
+theorem binaryCutRequiresTwoCases {cut : E → Bool} (onto : ∀ bit, ∃ caseOf, cut caseOf = bit) :
+    ∃ a b : E, a ≠ b := by
+  obtain ⟨a, ha⟩ := onto false
+  obtain ⟨b, hb⟩ := onto true
+  refine ⟨a, b, ?_⟩
+  intro same
+  have impossible : false = true := ha.symm.trans ((congrArg cut same).trans hb)
+  cases impossible
+
+theorem miracleWithFirstTrace (v : Reality E Q R)
+    (p : ConstitutiveScope.Presentation Logic Candidate (Ledger E Q R) Criterion)
+    {Reading : Type} (readout : E → Reading) (e reference : E)
+    (actual : v.occurs e) (different : readout reference ≠ readout e) :
+    ∃ (l : Ledger E Q R) (cut : E → Bool), MiracleCore v p l e ∧ cut e = false ∧
+      cut reference = true ∧ (∀ bit, ∃ caseOf, cut caseOf = bit) := by
+  obtain ⟨l, miracle⟩ := miracleFromOccurrence v p e actual
+  obtain ⟨cut, _, origin, contrast, onto⟩ := actualFirstTrace v readout e reference actual different
+  exact ⟨l, cut, miracle, origin, contrast, onto⟩
+
+end Miracle
+
+section RuleOrigin
+
+variable {Difference Rule : Type}
+
+-- The operational distinction condition states what a working rule uses.
+structure RuleSystem (Difference Rule : Type) where
+  actual : Difference → Prop
+  operational : Rule → Prop
+  uses : Rule → Difference → Prop
+  supplies : Rule → Difference → Prop
+  distinctionCondition : ∀ r, operational r → ∃ input, actual input ∧ uses r input
+
+-- Distinct evaluated outcomes certify a difference between admitted inputs.
+def RuleSystem.ofRegisteredOperations {State Outcome : Type}
+    (admitted : State → Prop) (inputs : Rule → State × State) (evaluate : Rule → State → Outcome)
+    (supplies : Rule → (State × State) → Prop) : RuleSystem (State × State) Rule where
+  actual input := admitted input.1 ∧ admitted input.2 ∧ input.1 ≠ input.2
+  operational r := admitted (inputs r).1 ∧ admitted (inputs r).2 ∧
+    evaluate r (inputs r).1 ≠ evaluate r (inputs r).2
+  uses r input := input = inputs r
+  supplies := supplies
+  distinctionCondition := by
+    rintro r ⟨admittedA, admittedB, difference⟩
+    refine ⟨inputs r, ⟨admittedA, admittedB, ?_⟩, rfl⟩
+    exact fun same => difference (congrArg (evaluate r) same)
+
+def FirstDifference (s : RuleSystem Difference Rule) (prior : Difference → Difference → Prop)
+    (cut : Difference) : Prop :=
+  s.actual cut ∧ ¬ ∃ earlier, s.actual earlier ∧ prior earlier cut
+
+def NoncircularRuleOrigin (s : RuleSystem Difference Rule) (prior : Difference → Difference → Prop)
+    (r : Rule) (cut : Difference) : Prop :=
+  s.operational r ∧ s.supplies r cut ∧ ∀ input, s.uses r input → prior input cut
+
+theorem noRuleOriginForFirstDifference (s : RuleSystem Difference Rule)
+    {prior : Difference → Difference → Prop} {cut : Difference} (first : FirstDifference s prior cut)
+    (r : Rule) : ¬ NoncircularRuleOrigin s prior r cut := by
+  intro origin
+  obtain ⟨input, actual, used⟩ := s.distinctionCondition r origin.1
+  exact first.2 ⟨input, actual, origin.2.2 input used⟩
+
+theorem noRuleOriginForOwnPrerequisite (s : RuleSystem Difference Rule)
+    {prior : Difference → Difference → Prop} (wellFounded : WellFounded prior)
+    {r : Rule} {cut : Difference} (used : s.uses r cut) : ¬ NoncircularRuleOrigin s prior r cut := by
+  have noSelf : ∀ d, ¬ prior d d :=
+    fun d => wellFounded.induction (C := fun x => ¬ prior x x) d fun x ih step => ih x step step
+  exact fun origin => noSelf cut (origin.2.2 cut used)
+
+-- A well-founded constitutive scope with an actual distinction has a first cut.
+theorem firstActualDifference (s : RuleSystem Difference Rule) {prior : Difference → Difference → Prop}
+    (wellFounded : WellFounded prior) (nonempty : ∃ cut, s.actual cut) :
+    ∃ cut, FirstDifference s prior cut := by
+  classical
+  obtain ⟨witness, actual⟩ := nonempty
+  refine wellFounded.induction witness (C := fun d => s.actual d → ∃ cut, FirstDifference s prior cut)
+    ?_ actual
+  intro current smaller currentActual
+  by_cases hasEarlier : ∃ earlier, s.actual earlier ∧ prior earlier current
+  · obtain ⟨earlier, earlierActual, earlierPrior⟩ := hasEarlier
+    exact smaller earlier earlierPrior earlierActual
+  · exact ⟨current, currentActual, hasEarlier⟩
+
+theorem actualFirstDifferenceWithoutRuleOrigin (s : RuleSystem Difference Rule)
+    {prior : Difference → Difference → Prop} (wellFounded : WellFounded prior)
+    (nonempty : ∃ cut, s.actual cut) :
+    ∃ cut, FirstDifference s prior cut ∧ ∀ r, ¬ NoncircularRuleOrigin s prior r cut := by
+  obtain ⟨cut, first⟩ := firstActualDifference s wellFounded nonempty
+  exact ⟨cut, first, noRuleOriginForFirstDifference s first⟩
+
+end RuleOrigin
+
+section DynamicManifestation
+
+variable {E Q R Form Mode : Type}
+
+structure Dynamics (E Form Mode : Type) where
+  step : E → E → Prop
+  canReach : E → Mode → Prop
+  realized : E → Mode → Prop
+  claimsClosure : E → Form → Prop
+  excludes : Form → Mode → Prop
+
+def Reachable (d : Dynamics E Form Mode) (e : E) (mode : Mode) : Prop :=
+  d.canReach e mode ∨ d.realized e mode
+
+def LocalClosure (d : Dynamics E Form Mode) (e : E) (form : Form) : Prop :=
+  d.claimsClosure e form ∧ ∀ mode, d.excludes form mode → ¬ Reachable d e mode
+
+structure ActualStep (v : Reality E Q R) (d : Dynamics E Form Mode) (first latest : E) : Prop where
+  initial : v.occurs first
+  arrival : v.occurs latest
+  advances : d.step first latest
+
+def Differentiation (v : Reality E Q R) (d : Dynamics E Form Mode) (first latest : E) : Prop :=
+  ActualStep v d first latest ∧
+    (v.feltAs first ≠ v.feltAs latest ∨ ∃ mode, ¬ (Reachable d first mode ↔ Reachable d latest mode))
+
+def Transformation (v : Reality E Q R) (d : Dynamics E Form Mode) (first latest : E) : Prop :=
+  ActualStep v d first latest ∧ ∃ mode, ¬ (Reachable d first mode ↔ Reachable d latest mode)
+
+def Withdrawal (v : Reality E Q R) (d : Dynamics E Form Mode) (first latest : E) : Prop :=
+  ActualStep v d first latest ∧ ∃ form, LocalClosure d first form ∧ ¬ LocalClosure d latest form
+
+def Reopening (v : Reality E Q R) (d : Dynamics E Form Mode) (first latest : E) : Prop :=
+  ActualStep v d first latest ∧ ∃ mode, ¬ Reachable d first mode ∧ d.realized latest mode
+
+theorem differentiationOfQualitativeChange {v : Reality E Q R} {d : Dynamics E Form Mode}
+    {first latest : E} (step : ActualStep v d first latest)
+    (different : v.feltAs first ≠ v.feltAs latest) : Differentiation v d first latest :=
+  ⟨step, Or.inl different⟩
+
+theorem differentiationOfTransformation {v : Reality E Q R} {d : Dynamics E Form Mode}
+    {first latest : E} (change : Transformation v d first latest) : Differentiation v d first latest :=
+  ⟨change.1, Or.inr change.2⟩
+
+-- UCSRT applied to an actual scope change with a structural-shadow witness.
+theorem realShadowOfTransformation {v : Reality E Q R} {d : Dynamics E Form Mode}
+    (shadow : E → E → Prop) {first latest : E} (structural : shadow latest first)
+    (change : Transformation v d first latest) :
+    ∃ s, shadow s first ∧ Differentiation v d first s :=
+  DreamAudit.realShadow v.occurs
+    (fun e => ∃ s, Transformation v d e s) shadow
+    (fun s e => Transformation v d e s)
+    (fun s e => shadow s e ∧ Transformation v d e s)
+    (fun s e => shadow s e ∧ Differentiation v d e s)
+    first change.1.initial ⟨latest, change⟩ ⟨latest, structural, change⟩
+    (fun _ _ _ structuralChange actualChange => ⟨structuralChange, actualChange⟩)
+    (fun _ witness => ⟨witness.1, differentiationOfTransformation witness.2⟩)
+
+theorem transformationOfReopening {v : Reality E Q R} {d : Dynamics E Form Mode}
+    {first latest : E} (opening : Reopening v d first latest) : Transformation v d first latest := by
+  obtain ⟨step, mode, unavailable, realized⟩ := opening
+  exact ⟨step, mode, fun same => unavailable (same.mpr (Or.inr realized))⟩
+
+-- The closure test holds its form and exclusion condition fixed across the step.
+theorem withdrawalOfNewReachability {v : Reality E Q R} {d : Dynamics E Form Mode}
+    {first latest : E} (step : ActualStep v d first latest) {form : Form} {mode : Mode}
+    (closed : LocalClosure d first form) (excluded : d.excludes form mode)
+    (reachable : Reachable d latest mode) : Withdrawal v d first latest :=
+  ⟨step, form, closed, fun stillClosed => stillClosed.2 mode excluded reachable⟩
+
+structure ActualDisplacement (v : Reality E Q R) (d : Dynamics E Form Mode)
+    (first latest : E) (form : Form) (mode : Mode) : Prop where
+  step : ActualStep v d first latest
+  closure : LocalClosure d first form
+  excluded : d.excludes form mode
+  newCarrier : d.realized latest mode
+
+theorem ActualDisplacement.reopening {v : Reality E Q R} {d : Dynamics E Form Mode}
+    {first latest : E} {form : Form} {mode : Mode}
+    (displacement : ActualDisplacement v d first latest form mode) : Reopening v d first latest :=
+  ⟨displacement.step, mode, displacement.closure.2 mode displacement.excluded, displacement.newCarrier⟩
+
+theorem ActualDisplacement.withdrawal {v : Reality E Q R} {d : Dynamics E Form Mode}
+    {first latest : E} {form : Form} {mode : Mode}
+    (displacement : ActualDisplacement v d first latest form mode) : Withdrawal v d first latest :=
+  withdrawalOfNewReachability displacement.step displacement.closure displacement.excluded
+    (Or.inr displacement.newCarrier)
+
+-- The same actual occurrence anchors M, D, T, W and R.
+-- The individual roles may have different witnessed continuations.
+structure DivinePower (v : Reality E Q R) (d : Dynamics E Form Mode) (e : E) : Prop where
+  manifestation : v.occurs e
+  differentiation : ∃ latest, Differentiation v d e latest
+  transformation : ∃ latest, Transformation v d e latest
+  withdrawal : ∃ latest, Withdrawal v d e latest
+  reopening : ∃ latest, Reopening v d e latest
+
+theorem divinePowerOfActualDisplacement {v : Reality E Q R} {d : Dynamics E Form Mode}
+    {first latest : E} {form : Form} {mode : Mode}
+    (displacement : ActualDisplacement v d first latest form mode) : DivinePower v d first := by
+  have reopened := displacement.reopening
+  have transformed := transformationOfReopening reopened
+  exact ⟨displacement.step.initial, ⟨latest, differentiationOfTransformation transformed⟩,
+    ⟨latest, transformed⟩, ⟨latest, displacement.withdrawal⟩, ⟨latest, reopened⟩⟩
+
+-- One occurrence can be witnessed in both its factual and its dynamic aspect.
+structure SameOccurrence {Logic Candidate Criterion : Type}
+    (v : Reality E Q R) (p : ConstitutiveScope.Presentation Logic Candidate (Ledger E Q R) Criterion)
+    (d : Dynamics E Form Mode) (l : Ledger E Q R) (e : E) : Prop where
+  miracle : MiracleCore v p l e
+  divinePower : DivinePower v d e
+
+theorem sameOccurrenceOfActualDisplacement {Logic Candidate Criterion : Type}
+    {v : Reality E Q R} (p : ConstitutiveScope.Presentation Logic Candidate (Ledger E Q R) Criterion)
+    {d : Dynamics E Form Mode} {first latest : E} {form : Form} {mode : Mode}
+    (displacement : ActualDisplacement v d first latest form mode) :
+    ∃ l, SameOccurrence v p d l first := by
+  obtain ⟨l, miracle⟩ := miracleFromOccurrence v p first displacement.step.initial
+  exact ⟨l, miracle, divinePowerOfActualDisplacement displacement⟩
+
+-- The root reading of unceasing occurrence admits real local closure.
+theorem localClosureWithNoExhaustiveTermination {Logic Candidate Criterion : Type}
+    {v : Reality E Q R} {p : ConstitutiveScope.Presentation Logic Candidate (Ledger E Q R) Criterion}
+    {d : Dynamics E Form Mode} {l : Ledger E Q R} {e : E} {form : Form}
+    (core : MiracleCore v p l e) (closed : LocalClosure d e form) :
+    LocalClosure d e form ∧ (¬ ∃ owner, DeterminateTerminalOwner p.terminal owner l) :=
+  ⟨closed, core.noExhaustiveTerminalOwner⟩
+
+-- An explicit model separates actual occurrence from a realized reopening.
+theorem occurrenceCanLackReopening :
+    ∃ (v : Reality Unit Unit Unit) (d : Dynamics Unit Unit Unit),
+      v.occurs () ∧ ¬ ∃ latest, Reopening v d () latest := by
+  let reality : Reality Unit Unit Unit :=
+    ⟨fun _ => True, fun _ => (), fun _ => True, fun _ _ => False⟩
+  let dynamics : Dynamics Unit Unit Unit :=
+    ⟨fun _ _ => True, fun _ _ => False, fun _ _ => False, fun _ _ => True, fun _ _ => True⟩
+  refine ⟨reality, dynamics, True.intro, ?_⟩
+  rintro ⟨_, _, _, _, realized⟩
+  exact realized
+
+theorem miracleWithoutWitnessedReopening {Logic Candidate Criterion : Type}
+    (p : ConstitutiveScope.Presentation Logic Candidate (Ledger Unit Unit Unit) Criterion) :
+    ∃ (v : Reality Unit Unit Unit) (d : Dynamics Unit Unit Unit) (l : Ledger Unit Unit Unit),
+      MiracleCore v p l () ∧ ¬ DivinePower v d () := by
+  obtain ⟨v, d, actual, noReopening⟩ := occurrenceCanLackReopening
+  obtain ⟨l, miracle⟩ := miracleFromOccurrence v p () actual
+  exact ⟨v, d, l, miracle, fun power => noReopening power.reopening⟩
+
+end DynamicManifestation
+end DreamAudit.MiracleAndDivinePower
+
+#print axioms DreamAudit.MiracleAndDivinePower.miracleFromOccurrence
+#print axioms DreamAudit.MiracleAndDivinePower.MiracleCore.manifestationFace
+#print axioms DreamAudit.MiracleAndDivinePower.MiracleCore.voidOfVoid
+#print axioms DreamAudit.MiracleAndDivinePower.MiracleCore.projection
+#print axioms DreamAudit.MiracleAndDivinePower.actualFirstTrace
+#print axioms DreamAudit.MiracleAndDivinePower.binaryCutRequiresTwoCases
+#print axioms DreamAudit.MiracleAndDivinePower.miracleWithFirstTrace
+#print axioms DreamAudit.MiracleAndDivinePower.RuleSystem.ofRegisteredOperations
+#print axioms DreamAudit.MiracleAndDivinePower.noRuleOriginForOwnPrerequisite
+#print axioms DreamAudit.MiracleAndDivinePower.actualFirstDifferenceWithoutRuleOrigin
+#print axioms DreamAudit.MiracleAndDivinePower.realShadowOfTransformation
+#print axioms DreamAudit.MiracleAndDivinePower.ActualDisplacement.reopening
+#print axioms DreamAudit.MiracleAndDivinePower.ActualDisplacement.withdrawal
+#print axioms DreamAudit.MiracleAndDivinePower.divinePowerOfActualDisplacement
+#print axioms DreamAudit.MiracleAndDivinePower.sameOccurrenceOfActualDisplacement
+#print axioms DreamAudit.MiracleAndDivinePower.localClosureWithNoExhaustiveTermination
+#print axioms DreamAudit.MiracleAndDivinePower.occurrenceCanLackReopening
+#print axioms DreamAudit.MiracleAndDivinePower.miracleWithoutWitnessedReopening
+
+/-!
+## Testing SICI across interpretations
+
+The two accounts use aligned referents for episodes, qualities and roots. They can use different
+basic relations for constitution. For instance, one direct basis may correspond to several steps
+in the other account. The interpretation of each account's vocabulary must be supplied.
+Removing an entry changes what the ledger includes while keeping reality's constitutive relation fixed.
+-/
+
+namespace SICIInterpretation
+
+open ExperienceCriteria ExperienceCriteria.Direct
+
+variable {E Q R : Type} {v w : Reality E Q R} {l : Ledger E Q R}
+
+/-! ## Testing a translation through each side's immediate bases -/
+
+/-- Every constitutive step in the first account reaches its endpoint in finitely many steps in the second. -/
+def SimulatesSteps (v w : Reality E Q R) : Prop :=
+  ∀ r h, v.responsibility h r → IntrinsicPath w r h
+
+private theorem joinPaths {r a h : R}
+    (head : IntrinsicPath v r a) (tail : IntrinsicPath v a h) : IntrinsicPath v r h := by
+  induction tail with
+  | seed => exact head
+  | step _ edge ih => exact .step ih edge
+
+private theorem mapPath (sim : SimulatesSteps v w) {r h : R}
+    (path : IntrinsicPath v r h) : IntrinsicPath w r h := by
+  induction path with
+  | seed => exact .seed
+  | step _ edge ih => exact joinPaths ih (sim _ _ edge)
+
+theorem mutualSimulationIffSameBases :
+    (SimulatesSteps v w ∧ SimulatesSteps w v) ↔
+      ∀ r h, IntrinsicPath v r h ↔ IntrinsicPath w r h := by
+  constructor
+  · intro both r h
+    exact ⟨mapPath both.1, mapPath both.2⟩
+  · intro agree
+    exact ⟨fun r h edge => (agree r h).mp (.step .seed edge),
+           fun r h edge => (agree r h).mpr (.step .seed edge)⟩
+
+/-- The accounts share occurrences, qualities and actual roots. The second supplies its own immediate bases. -/
+def withBasis (v : Reality E Q R) (basis : R → R → Prop) : Reality E Q R :=
+  { v with responsibility := basis }
+
+private theorem includedAlongPath (full : CompleteForSameReality v l) {r h : R}
+    (included : l.includes r) (path : IntrinsicPath v r h) : l.includes h := by
+  induction path with
+  | seed => exact included
+  | step _ edge ih => exact full.2.2 _ _ ih edge
+
+/-- Mutual translation of steps implies agreement on all three judgments, including on incomplete ledgers. -/
+theorem readingAgrees (v : Reality E Q R) (basis : R → R → Prop) (l : Ledger E Q R)
+    (forward : SimulatesSteps v (withBasis v basis))
+    (backward : SimulatesSteps (withBasis v basis) v) :
+    (CompleteForSameReality v l ↔ CompleteForSameReality (withBasis v basis) l) ∧
+    ∀ r, (OnticInternalByResponsibility v l r ↔
+            OnticInternalByResponsibility (withBasis v basis) l r) ∧
+         (StrictAlienByResponsibility v l r ↔
+            StrictAlienByResponsibility (withBasis v basis) l r) := by
+  have paths := mutualSimulationIffSameBases.mp ⟨forward, backward⟩
+  constructor
+  · constructor
+    · intro full
+      exact ⟨full.1, full.2.1, fun r h hr edge => includedAlongPath full hr (backward r h edge)⟩
+    · intro full
+      exact ⟨full.1, full.2.1, fun r h hr edge => includedAlongPath full hr (forward r h edge)⟩
+  · intro r
+    constructor
+    · constructor
+      · intro internal
+        exact ⟨internal.1, fun h path => internal.2 h ((paths r h).mpr path)⟩
+      · intro internal
+        exact ⟨internal.1, fun h path => internal.2 h ((paths r h).mp path)⟩
+    · constructor
+      · rintro ⟨h, path, outside⟩
+        exact ⟨h, (paths r h).mp path, outside⟩
+      · rintro ⟨h, path, outside⟩
+        exact ⟨h, (paths r h).mpr path, outside⟩
+
+/-! ## Testing agreement about bases by removing individual entries -/
+
+def omitFromLedger (l : Ledger E Q R) (b : R) : Ledger E Q R :=
+  { l with includes := fun h => l.includes h ∧ h ≠ b }
+
+/--
+Removing only b from a complete ledger yields an outside witness for r exactly when b is
+reachable from r, including r itself. The test concerns entries in an account. It makes no
+assumption about physically intervening on the basis.
+-/
+theorem omissionTest (full : CompleteForSameReality v l) {r : R} (actual : v.actualRoot r)
+    (b : R) :
+    StrictAlienByResponsibility v (omitFromLedger l b) r ↔ IntrinsicPath v r b := by
+  constructor
+  · rintro ⟨h, path, omitted⟩
+    by_cases same : h = b
+    · exact same ▸ path
+    · exact False.elim (omitted ⟨entireIntrinsicPathIncluded v l full r h actual path, same⟩)
+  · intro path
+    exact ⟨b, path, fun recorded => recorded.2 rfl⟩
+
+/--
+For a root recognized as actual by both accounts, a single-entry test distinguishes them
+exactly when they disagree about a reachable basis. The two complete ledgers may differ.
+-/
+theorem disagreementIffDifferentBasis {other : Ledger E Q R}
+    (leftFull : CompleteForSameReality v l) (rightFull : CompleteForSameReality w other)
+    {r : R} (leftActual : v.actualRoot r) (rightActual : w.actualRoot r) :
+    (∃ b, ¬ (StrictAlienByResponsibility v (omitFromLedger l b) r ↔
+              StrictAlienByResponsibility w (omitFromLedger other b) r)) ↔
+    ∃ b, ¬ (IntrinsicPath v r b ↔ IntrinsicPath w r b) := by
+  simp only [omissionTest leftFull leftActual, omissionTest rightFull rightActual]
+
+/-! ## When shared facts determine an additional claim of neutrality -/
+
+/--
+I may index theories or pairs of a theory and a root. The function facts retains the agreed
+data. The proposition claim gives the reading of the additional assertion. A rule reads claim from
+the shared facts exactly when any two candidates sharing their facts agree on claim. Existence here
+is logical and carries no guarantee of computability or explicit definability in natural language.
+-/
+theorem claimFactorsIffAgreement {I F : Type} (facts : I → F) (claim : I → Prop) :
+    (∃ rule : F → Prop, ∀ i, claim i ↔ rule (facts i)) ↔
+    ∀ i j, facts i = facts j → (claim i ↔ claim j) := by
+  constructor
+  · rintro ⟨rule, reads⟩ i j same
+    exact (reads i).trans (same ▸ (reads j).symm)
+  · intro agree
+    refine ⟨fun f => ∃ j, facts j = f ∧ claim j, ?_⟩
+    intro i
+    constructor
+    · exact fun asserted => ⟨i, rfl, asserted⟩
+    · rintro ⟨j, same, asserted⟩
+      exact (agree j i same).mp asserted
+
+/-- Two faithful readings of the same claim agree at every fact value realized by a candidate. -/
+theorem readingsAgreeOnRealizedFacts {I F : Type} (facts : I → F) (claim : I → Prop)
+    (p q : F → Prop) (hp : ∀ i, claim i ↔ p (facts i)) (hq : ∀ i, claim i ↔ q (facts i))
+    {f : F} (realized : ∃ i, facts i = f) : p f ↔ q f := by
+  obtain ⟨i, rfl⟩ := realized
+  exact (hp i).symm.trans (hq i)
+
+/-! ## The content of a claim of neutrality -/
+
+/--
+An outside basis can be traced to an omitted starting root or to a specific constitutive edge
+from an included entry to an omitted one. The diagnosis applies to incomplete ledgers as well.
+-/
+theorem locateOmission {r : R} (outside : StrictAlienByResponsibility v l r) :
+    ¬ l.includes r ∨ ∃ a h, IntrinsicPath v r a ∧ l.includes a ∧
+      v.responsibility h a ∧ ¬ l.includes h := by
+  obtain ⟨h, path, omitted⟩ := outside
+  induction path with
+  | seed => exact Or.inl omitted
+  | @step a h path edge ih =>
+    by_cases included : l.includes a
+    · exact Or.inr ⟨a, h, path, included, edge, omitted⟩
+    · exact ih included
+
+/--
+A rival supplies an outside basis using its own relation. If its steps translate into paths
+in the original account and the parties agree on inclusion, that claim of neutrality conflicts with
+completeness. Only a one-way translation is required.
+-/
+theorem neutralWithOutsideBasisExcluded {r : R} (actual : v.actualRoot r)
+    (full : CompleteForSameReality v l) (toOriginal : SimulatesSteps w v)
+    (Neutral : R → Prop) (meaning : Neutral r → ∃ b, IntrinsicPath w r b ∧ ¬ l.includes b) :
+    ¬ Neutral r := by
+  intro neutral
+  obtain ⟨b, path, omitted⟩ := meaning neutral
+  exact omitted (entireIntrinsicPathIncluded v l full r b actual (mapPath toOriginal path))
+
+/--
+If an account denies internality by constitutive responsibility for an actual root when an
+episode occurs, it has an omission of quality, an actual root or a constitutive basis.
+-/
+theorem denialYieldsOmission (episode : ∃ e, v.occurs e) {r : R} (actual : v.actualRoot r)
+    (denial : ¬ OnticInternalByResponsibility v l r) :
+    Completeness.LostExperience v l ∨ Completeness.LostRoot v l ∨ Completeness.LostBasis v l := by
+  apply Classical.byContradiction
+  intro noneMissing
+  exact denial (directC1 v l episode ((Completeness.completeIffNoOmission v l).mpr noneMissing) r actual)
+
+private theorem demoComplete : CompleteForSameReality demoReality demoLedger :=
+  ⟨fun _ _ => rfl, fun _ _ => True.intro, fun _ _ _ _ => True.intro⟩
+
+/--
+A complete ledger, a nontrivial path and an actual root are compatible with opposite added
+classifications. Both classifications distinguish the two roots. The added predicate has no
+independent rule giving it a meaning here.
+-/
+theorem unbridgedNeutralCanVary :
+    CompleteForSameReality demoReality demoLedger ∧
+    IntrinsicPath demoReality true false ∧
+    OnticInternalByResponsibility demoReality demoLedger false ∧
+    ¬ StrictAlienByResponsibility demoReality demoLedger false ∧
+    ∃ a b : Bool → Prop, a false ∧ ¬ b false ∧ ¬ a true ∧ b true := by
+  have core := fromExperienceDirect demoReality ⟨(), True.intro⟩ demoLedger demoComplete false True.intro
+  exact ⟨demoComplete, pathCanContainADistinctMaker.1, core.1, core.2,
+    (fun r => r = false), (fun r => r = true), rfl, by decide, by decide, rfl⟩
+
+/--
+Two accounts can disagree about a constitutive relation while sharing occurrences, qualities,
+actual roots and ledger entries. Both satisfy the core in their respective realities. Removing
+the same basis distinguishes their constitutive claims.
+-/
+theorem differentBasesCanShareCore :
+    let w := withBasis demoReality (fun _ _ => False)
+    CompleteForSameReality w demoLedger ∧
+    (∀ r, OnticInternalByResponsibility demoReality demoLedger r ∧
+          ¬ StrictAlienByResponsibility demoReality demoLedger r) ∧
+    (∀ r, OnticInternalByResponsibility w demoLedger r ∧
+          ¬ StrictAlienByResponsibility w demoLedger r) ∧
+    StrictAlienByResponsibility demoReality (omitFromLedger demoLedger false) true ∧
+    ¬ StrictAlienByResponsibility w (omitFromLedger demoLedger false) true := by
+  dsimp only
+  let w := withBasis demoReality (fun _ _ => False)
+  have rightFull : CompleteForSameReality w demoLedger :=
+    ⟨fun _ _ => rfl, fun _ _ => True.intro, fun _ _ _ _ => True.intro⟩
+  have onlySelf {r h : Bool} (path : IntrinsicPath w r h) : r = h := by
+    induction path with
+    | seed => rfl
+    | step _ edge _ => exact False.elim edge
+  refine ⟨rightFull, fun r => fromExperienceDirect demoReality ⟨(), True.intro⟩ _ demoComplete r True.intro,
+    fun r => fromExperienceDirect w ⟨(), True.intro⟩ _ rightFull r True.intro,
+    (omissionTest demoComplete (r := true) True.intro false).mpr pathCanContainADistinctMaker.1, ?_⟩
+  intro outside
+  have equality := onlySelf ((omissionTest rightFull (r := true) True.intro false).mp outside)
+  cases equality
+
+end SICIInterpretation
+
+#print axioms SICIInterpretation.mutualSimulationIffSameBases
+#print axioms SICIInterpretation.readingAgrees
+#print axioms SICIInterpretation.omissionTest
+#print axioms SICIInterpretation.disagreementIffDifferentBasis
+#print axioms SICIInterpretation.claimFactorsIffAgreement
+#print axioms SICIInterpretation.readingsAgreeOnRealizedFacts
+#print axioms SICIInterpretation.locateOmission
+#print axioms SICIInterpretation.neutralWithOutsideBasisExcluded
+#print axioms SICIInterpretation.denialYieldsOmission
+#print axioms SICIInterpretation.unbridgedNeutralCanVary
+#print axioms SICIInterpretation.differentBasesCanShareCore
+
+/-!
+## Direct refutations and a compatibility criterion for rival claims
+
+Fix the reality under discussion. A claim may require or forbid any set of entries and specify
+the permissible record values for each candidate episode. The first criterion is necessary and
+sufficient for this class. A representation theorem then covers arbitrary ledger predicates.
+Theories introducing a new ontological predicate or a different constitutive relation require
+a semantic argument connecting their claims to the formal statements.
+
+If a claim entails the negation of the core under the same reading, `excludesFamily` rules it out.
+If the dispute concerns whether a formal definition expresses a philosophical concept, the two
+uses of the concept need to be compared. In `primitiveStatusNotFixedByCore`, two models share the
+episode, quality, actual roots and ledger. A constitutive edge is present in just one model. Both
+satisfy the core, but they differ on whether a root is primitive.
+-/
+
+namespace SICIRefutation
+
+open ExperienceCriteria ExperienceCriteria.Direct SICIInterpretation
+
+universe u
+variable {E Q R : Type} {v : Reality E Q R} {l : Ledger E Q R}
+
+structure Requirements (E Q R : Type) where
+  mustInclude : R → Prop
+  mustExclude : R → Prop
+  acceptsRecord : E → Option Q → Prop
+
+def Meets (c : Requirements E Q R) (l : Ledger E Q R) : Prop :=
+  (∀ r, c.mustInclude r → l.includes r) ∧
+  (∀ r, c.mustExclude r → ¬ l.includes r) ∧
+  ∀ e, c.acceptsRecord e (l.record e)
+
+/-- All bases reachable from actual roots or from additional roots the rival requires the ledger to include. -/
+def Forced (v : Reality E Q R) (c : Requirements E Q R) (h : R) : Prop :=
+  ∃ r, (v.actualRoot r ∨ c.mustInclude r) ∧ IntrinsicPath v r h
+
+def FitsRecord (v : Reality E Q R) (c : Requirements E Q R) (e : E) (value : Option Q) : Prop :=
+  c.acceptsRecord e value ∧ (v.occurs e → value = some (v.feltAs e))
+
+def Obstruction (v : Reality E Q R) (c : Requirements E Q R) : Prop :=
+  (∃ h, c.mustExclude h ∧ Forced v c h) ∨
+  ∃ e, ¬ ∃ value, FitsRecord v c e value
+
+private theorem forcedIncluded (full : CompleteForSameReality v l) {c : Requirements E Q R}
+    (meets : Meets c l) {h : R} (forced : Forced v c h) : l.includes h := by
+  obtain ⟨r, start, path⟩ := forced
+  have initial : l.includes r := start.elim (full.2.1 r) (meets.1 r)
+  induction path with
+  | seed => exact initial
+  | step _ edge ih => exact full.2.2 _ _ ih edge
+
+/--
+The forward direction extracts witnesses from a satisfying ledger. The converse constructs
+a ledger containing exactly the forced roots and chooses a permitted record at each episode.
+The construction does not assume that the rival denies SICI.
+-/
+theorem compatibleIff (v : Reality E Q R) (c : Requirements E Q R) :
+    (∃ l, CompleteForSameReality v l ∧ Meets c l) ↔
+    (∀ h, c.mustExclude h → ¬ Forced v c h) ∧ ∀ e, ∃ value, FitsRecord v c e value := by
+  constructor
+  · rintro ⟨l, full, meets⟩
+    exact ⟨fun h banned forced => meets.2.1 h banned (forcedIncluded full meets forced),
+      fun e => ⟨l.record e, meets.2.2 e, full.1 e⟩⟩
+  · rintro ⟨noConflict, records⟩
+    let chosen : E → Option Q := fun e => Classical.choose (records e)
+    have fits (e : E) : FitsRecord v c e (chosen e) := Classical.choose_spec (records e)
+    let l : Ledger E Q R := ⟨Forced v c, chosen⟩
+    refine ⟨l, ⟨fun e occurs => (fits e).2 occurs, ?_, ?_⟩,
+      ⟨fun r required => ⟨r, Or.inr required, .seed⟩, noConflict, fun e => (fits e).1⟩⟩
+    · exact fun r actual => ⟨r, Or.inl actual, .seed⟩
+    · rintro r h ⟨start, source, path⟩ edge
+      exact ⟨start, source, .step path edge⟩
+
+/--
+An obstruction rules out every complete realization. If neither kind of obstruction exists,
+a complete ledger realizes all the requirements.
+-/
+theorem refutedIffObstruction (v : Reality E Q R) (c : Requirements E Q R) :
+    (¬ ∃ l, CompleteForSameReality v l ∧ Meets c l) ↔ Obstruction v c := by
+  constructor
+  · intro refuted
+    apply Classical.byContradiction
+    intro noObstruction
+    apply refuted
+    apply (compatibleIff v c).mpr
+    refine ⟨fun h banned required => noObstruction (Or.inl ⟨h, banned, required⟩), ?_⟩
+    intro e
+    exact Classical.byContradiction (fun missing => noObstruction (Or.inr ⟨e, missing⟩))
+  · rintro conflict compatible
+    obtain ⟨roots, records⟩ := (compatibleIff v c).mp compatible
+    rcases conflict with ⟨h, banned, required⟩ | ⟨e, missing⟩
+    · exact roots h banned required
+    · exact missing (records e)
+
+/--
+Excluding a single entry conflicts with completeness exactly when it is reachable from some
+actual root. This also covers realities with no occurring episode or no actual root.
+-/
+theorem singleExclusionIff (v : Reality E Q R) (b : R) :
+    (¬ ∃ l, CompleteForSameReality v l ∧ ¬ l.includes b) ↔
+    ∃ r, v.actualRoot r ∧ IntrinsicPath v r b := by
+  let c : Requirements E Q R := ⟨fun _ => False, fun h => h = b, fun _ _ => True⟩
+  have realizes : (∃ l, CompleteForSameReality v l ∧ Meets c l) ↔
+      ∃ l, CompleteForSameReality v l ∧ ¬ l.includes b := by
+    constructor
+    · rintro ⟨l, full, meets⟩
+      exact ⟨l, full, meets.2.1 b rfl⟩
+    · rintro ⟨l, full, omitted⟩
+      exact ⟨l, full, fun _ impossible => impossible.elim,
+        fun _ equal => equal ▸ omitted, fun _ => True.intro⟩
+  constructor
+  · intro refuted
+    have conflict := (refutedIffObstruction v c).mp (fun existsLedger => refuted (realizes.mp existsLedger))
+    rcases conflict with ⟨h, equal, r, start, path⟩ | ⟨e, missing⟩
+    · change h = b at equal
+      exact ⟨r, start.elim id False.elim, equal ▸ path⟩
+    · exact False.elim (missing ⟨some (v.feltAs e), True.intro, fun _ => rfl⟩)
+  · rintro ⟨r, actual, path⟩ ⟨l, full, omitted⟩
+    exact omitted (entireIntrinsicPathIncluded v l full r b actual path)
+
+/-- Simultaneous refutation of an arbitrary family. Each candidate can have its own witness of conflict. -/
+theorem allRefutedIffObstructions {I : Type u} (v : Reality E Q R) (c : I → Requirements E Q R) :
+    (¬ ∃ i l, CompleteForSameReality v l ∧ Meets (c i) l) ↔ ∀ i, Obstruction v (c i) := by
+  constructor
+  · intro excluded i
+    apply (refutedIffObstruction v (c i)).mp
+    exact fun ⟨l, full, meets⟩ => excluded ⟨i, l, full, meets⟩
+  · rintro conflicts ⟨i, l, full, meets⟩
+    exact (refutedIffObstruction v (c i)).mpr (conflicts i) ⟨l, full, meets⟩
+
+/--
+A complete ledger has two free parameters: extra roots and records for episodes that do not
+occur. Closing under constitution and recording the actual qualities produces a complete ledger
+for every choice of parameters. Several choices can represent the same ledger.
+-/
+noncomputable def generatedLedger (v : Reality E Q R) (extra : R → Prop)
+    (otherRecord : E → Option Q) : Ledger E Q R := by
+  classical
+  exact ⟨fun h => ∃ r, (v.actualRoot r ∨ extra r) ∧ IntrinsicPath v r h,
+    fun e => if v.occurs e then some (v.feltAs e) else otherRecord e⟩
+
+theorem generatedIsComplete (v : Reality E Q R) (extra : R → Prop) (otherRecord : E → Option Q) :
+    CompleteForSameReality v (generatedLedger v extra otherRecord) := by
+  refine ⟨?_, fun r actual => ⟨r, Or.inl actual, .seed⟩, ?_⟩
+  · intro e he
+    simp [RetainsSpecificity, generatedLedger, he]
+  · rintro r h ⟨start, source, path⟩ edge
+    exact ⟨start, source, .step path edge⟩
+
+theorem completeIffGenerated (v : Reality E Q R) (l : Ledger E Q R) :
+    CompleteForSameReality v l ↔
+      ∃ extra otherRecord, generatedLedger v extra otherRecord = l := by
+  constructor
+  · intro full
+    let g := generatedLedger v l.includes l.record
+    have sameRoots : g.includes = l.includes := by
+      funext h
+      apply propext
+      constructor
+      · rintro ⟨r, start, path⟩
+        have initial := start.elim (full.2.1 r) id
+        induction path with
+        | seed => exact initial
+        | step _ edge ih => exact full.2.2 _ _ ih edge
+      · exact fun included => ⟨h, Or.inr included, .seed⟩
+    have sameRecord : g.record = l.record := by
+      funext e
+      by_cases he : v.occurs e
+      · simpa [g, generatedLedger, he] using (full.1 e he).symm
+      · simp [g, generatedLedger, he]
+    refine ⟨l.includes, l.record, ?_⟩
+    calc
+      g = Ledger.mk g.includes g.record := rfl
+      _ = Ledger.mk l.includes l.record := by rw [sameRoots, sameRecord]
+      _ = l := rfl
+  · rintro ⟨extra, otherRecord, rfl⟩
+    exact generatedIsComplete v extra otherRecord
+
+/--
+This applies to arbitrary ledger predicates, including cross-episode constraints, disjunction
+and quantification. One satisfying parameter choice supplies a countermodel to universal exclusion.
+The theorem neither assumes finiteness nor gives a decision procedure for arbitrary predicates.
+-/
+theorem arbitraryClaimRefutedIff (v : Reality E Q R) (claim : Ledger E Q R → Prop) :
+    (¬ ∃ l, CompleteForSameReality v l ∧ claim l) ↔
+      ∀ extra otherRecord, ¬ claim (generatedLedger v extra otherRecord) := by
+  constructor
+  · exact fun excluded extra rec holds => excluded ⟨_, generatedIsComplete v extra rec, holds⟩
+  · rintro failure ⟨l, full, holds⟩
+    obtain ⟨extra, rec, rfl⟩ := (completeIffGenerated v l).mp full
+    exact failure extra rec holds
+
+/-- Given an occurrence and a complete account, every candidate entailing a denial of the core is excluded. -/
+theorem excludesFamily {I : Type u} (v : Reality E Q R) (l : Ledger E Q R)
+    (episode : ∃ e, v.occurs e) (full : CompleteForSameReality v l) (claim : I → Prop)
+    (commitment : ∀ i, claim i → ∃ r, v.actualRoot r ∧
+      (¬ OnticInternalByResponsibility v l r ∨ StrictAlienByResponsibility v l r)) :
+    ¬ ∃ i, claim i := by
+  rintro ⟨i, accepted⟩
+  obtain ⟨r, actual, challenge⟩ := commitment i accepted
+  have established := fromExperienceDirect v episode l full r actual
+  exact challenge.elim (fun deny => deny established.1) established.2
+
+/-- A rival can state its commitments in its own relation. One-way translation of its steps suffices. -/
+theorem excludesRivalFamily {I : Type u} (v : Reality E Q R) (l : Ledger E Q R)
+    (full : CompleteForSameReality v l) (rival : I → Reality E Q R) (claim : I → Prop)
+    (steps : ∀ i, SimulatesSteps (rival i) v)
+    (meaning : ∀ i, claim i → ∃ r b, v.actualRoot r ∧ IntrinsicPath (rival i) r b ∧ ¬ l.includes b) :
+    ¬ ∃ i, claim i := by
+  rintro ⟨i, accepted⟩
+  obtain ⟨r, b, actual, path, omitted⟩ := meaning i accepted
+  exact neutralWithOutsideBasisExcluded actual full (steps i) (fun _ => claim i)
+    (fun _ => ⟨b, path, omitted⟩) accepted
+
+/-! ## Four direct refutations -/
+
+theorem experiencedDenialRefutesNoExperience (m : ExperienceOnly.Model) :
+    ¬ (Nonempty (ExperienceOnly.Presented m) ∧ ¬ ExperienceOnly.ExperienceFact m) :=
+  fun ⟨presented, denial⟩ => denial ((ExperienceOnly.presentedNonemptyIffExperience m).mp presented)
+
+theorem wrongFeelRefutesCompleteness (v : Reality E Q R) (l : Ledger E Q R) {e : E} {q : Q}
+    (actual : v.occurs e) (recorded : l.record e = some q) (wrong : q ≠ v.feltAs e) :
+    ¬ CompleteForSameReality v l := by
+  intro full
+  exact wrong (Option.some.inj (recorded.symm.trans (full.1 e actual)))
+
+/-- The countermodel satisfies persistence without an episode and has a real tie to experience.
+It therefore refutes the proposed universal implication. -/
+theorem persistenceDoesNotImplyAbsoluteIndependence :
+    ¬ (∀ (S X E : Type) (existsBasis : S → X → Prop) (occurs : S → E → Prop)
+        (qualified : S → Prop) (tie : S → X → E → Prop) (x : X) (e : E),
+        (∃ s, existsBasis s x ∧ ¬ occurs s e) →
+        IndependenceScope.AbsolutelyUnrelated qualified tie x) := by
+  intro rule
+  obtain ⟨_, persists, _, _, linked⟩ := IndependenceScope.episodeIndependentButNotAbsolutelyUnrelated
+  exact linked (rule Bool Unit Unit IndependenceScope.ExistsBasis IndependenceScope.Episode
+    IndependenceScope.Reviewed IndependenceScope.Tie () () persists)
+
+theorem noDerivedLawRepairsCollision {P : Type} (profile : E → P) (feel : E → Q)
+    (collision : LawQuality.HasQualitativeCollision profile feel) :
+    ¬ ∃ (L : Type u) (law : P → L) (predict : P × L → Q),
+      ∀ e, predict (profile e, law (profile e)) = feel e := by
+  rintro ⟨_, law, predict, correct⟩
+  obtain ⟨a, b, same, different⟩ := collision
+  exact different ((correct a).symm.trans ((congrArg (fun p => predict (p, law p)) same).trans (correct b)))
+
+/-! ## A countermodel checking the scope of the conclusion -/
+
+/--
+The assertion that a root has no distinct, deeper immediate basis has structural content.
+Two relations on the same occurrences, qualities, actual roots and ledger give opposite verdicts
+while preserving the core. This predicate expresses primitivity. Relating it to neutrality would
+require an additional semantic argument.
+-/
+def PrimitiveAt (v : Reality E Q R) (r : R) : Prop :=
+  ¬ ∃ h, h ≠ r ∧ v.responsibility h r
+
+theorem primitiveStatusNotFixedByCore :
+    let w := withBasis demoReality (fun _ _ => False)
+    (∃ e, demoReality.occurs e) ∧ PrimitiveAt w true ∧ ¬ PrimitiveAt demoReality true ∧
+    (∀ r, OnticInternalByResponsibility demoReality demoLedger r ∧
+          ¬ StrictAlienByResponsibility demoReality demoLedger r) ∧
+    (∀ r, OnticInternalByResponsibility w demoLedger r ∧
+          ¬ StrictAlienByResponsibility w demoLedger r) := by
+  dsimp only
+  obtain ⟨_, left, right, _, _⟩ := differentBasesCanShareCore
+  exact ⟨⟨(), True.intro⟩, fun ⟨_, _, edge⟩ => edge,
+    fun primitive => primitive ⟨false, by decide, rfl, rfl⟩, left, right⟩
+
+end SICIRefutation
+
+#print axioms SICIRefutation.compatibleIff
+#print axioms SICIRefutation.refutedIffObstruction
+#print axioms SICIRefutation.singleExclusionIff
+#print axioms SICIRefutation.allRefutedIffObstructions
+#print axioms SICIRefutation.generatedIsComplete
+#print axioms SICIRefutation.completeIffGenerated
+#print axioms SICIRefutation.arbitraryClaimRefutedIff
+#print axioms SICIRefutation.excludesFamily
+#print axioms SICIRefutation.excludesRivalFamily
+#print axioms SICIRefutation.experiencedDenialRefutesNoExperience
+#print axioms SICIRefutation.wrongFeelRefutesCompleteness
+#print axioms SICIRefutation.persistenceDoesNotImplyAbsoluteIndependence
+#print axioms SICIRefutation.noDerivedLawRepairsCollision
+#print axioms SICIRefutation.primitiveStatusNotFixedByCore
